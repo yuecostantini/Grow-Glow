@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kid's Motivation & Reward Tracker</title>
+    <style>
+        /* CSS 样式：打造可爱、清新的儿童友好界面 */
+        :root {
+            --bg-color: #F0F4F8;
+            --primary-color: #FF8A8A;
+            --secondary-color: #FFC3A0;
+            --success-color: #A8E6CF;
+            --accent-color: #DED2F9;
+            --text-color: #4A4A4A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        /* 顶部积分看板 */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            padding: 20px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .score-board {
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .score-board span {
+            font-size: 1rem;
+            font-weight: normal;
+        }
+
+        /* 每日任务区域 */
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: var(--bg-color);
+            border-radius: 18px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .task-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-name {
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .task-points {
+            font-size: 0.85rem;
+            color: #8B8B8B;
+            margin-top: 2px;
+        }
+
+        .check-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #CBD5E1;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        /* 任务完成状态 */
+        .task-item.completed {
+            background: #E8F8F2;
+            border-color: var(--success-color);
+        }
+
+        .task-item.completed .task-name {
+            text-decoration: line-through;
+            color: #7A9A8F;
+        }
+
+        .task-item.completed .check-btn {
+            background: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        /* 抽奖区域 */
+        .lucky-draw-section {
+            text-align: center;
+            background: #F9F6FF;
+            border: 2px dashed var(--accent-color);
+            padding: 20px;
+            border-radius: 22px;
+        }
+
+        .draw-btn {
+            background: linear-gradient(135deg, #A18CD1, #FBC2EB);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(161, 140, 209, 0.4);
+            transition: transform 0.1s ease;
+            width: 80%;
+            margin-top: 10px;
+        }
+
+        .draw-btn:active {
+            transform: scale(0.95);
+        }
+
+        .draw-btn:disabled {
+            background: #D3D3D3;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .draw-hint {
+            font-size: 0.85rem;
+            color: #8A76AB;
+            margin-top: 8px;
+        }
+
+        /* 弹窗机制：展示中奖结果 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-size: 1.6rem;
+            color: #FF6B6B;
+            margin-bottom: 10px;
+        }
+
+        .reward-display {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            background: #FFF0F0;
+            border-radius: 15px;
+            color: #4A4A4A;
+        }
+
+        .close-modal-btn {
+            background: var(--text-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>My Golden Dashboard</h1>
+            <div class="score-board" id="totalPoints">0 <span>PTS</span></div>
+        </div>
+
+        <h2 class="section-title">📅 Daily Routines</h2>
+        <div class="task-list" id="taskList">
+            </div>
+
+        <div class="lucky-draw-section">
+            <h2 class="section-title" style="justify-content: center;">🎁 Lucky Capsule</h2>
+            <p style="font-size: 0.95rem; color: #666;">Spend 30 PTS to draw a capsule!</p>
+            <button class="draw-btn" id="drawBtn" onclick="triggerLuckyDraw()" disabled>SPIN NOW!</button>
+            <div class="draw-hint" id="drawHint">Earn more points to unlock!</div>
+        </div>
+    </div>
+
+    <div class="modal" id="rewardModal">
+        <div class="modal-content">
+            <h2>🎉 Congratulations!</h2>
+            <p>You opened a capsule and got:</p>
+            <div class="reward-display" id="rewardResult">Loading...</div>
+            <button class="close-modal-btn" onclick="closeModal()">Awesome!</button>
+        </div>
+    </div>
+
+    <script>
+        /* JavaScript 逻辑：控制打卡、加分、扣分、以及抽奖算法 */
+        
+        let currentPoints = 0;
+        const costPerDraw = 30;
+
+        // 初始化任务日程数据
+        const initialTasks = [
+            { id: 1, name: "Complete Homework", points: 10, completed: false },
+            { id: 2, name: "Daily Reading (20 mins)", points: 10, completed: false },
+            { id: 3, name: "Hobby & Talent Classes", points: 10, completed: false },
+            { id: 4, name: "Clean up Desktop/Room", points: 10, completed: false }
+        ];
+
+        // 严格按照您的需求配置的英文奖池（包含大玩具、小玩具、旅游、电影、鼓励和空白）
+        const rewardPool = [
+            { type: "Grand Toy", text: "🧸 Grand Toy! (Value over 300元)" },
+            { type: "Mini Toy", text: "🚗 Mini Toy! (Value under 300元)" },
+            { type: "Trip", text: "✈️ Family Trip Vacation!" },
+            { type: "Movie", text: "🎬 Fun Movie Night with Popcorn!" },
+            { type: "Encouragement", text: "🌟 'You Are Awesome! So proud of you!'" },
+            { type: "Blank", text: "💨 Try Again Next Time! Keep it up!" }
+        ];
+
+        // 渲染页面上的任务列表
+        function renderTasks() {
+            const taskListContainer = document.getElementById('taskList');
+            taskListContainer.innerHTML = '';
+
+            initialTasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                taskItem.onclick = () => toggleTask(task.id);
+
+                taskItem.innerHTML = `
+                    <div class="task-info">
+                        <span class="task-name">${task.name}</span>
+                        <span class="task-points">+${task.points} Points</span>
+                    </div>
+                    <div class="check-btn">${task.completed ? '✓' : ''}</div>
+                `;
+                taskListContainer.appendChild(taskItem);
+            });
+            
+            updateDrawButtonState();
+        }
+
+        // 处理打卡/取消打卡逻辑
+        function toggleTask(id) {
+            const task = initialTasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                if (task.completed) {
+                    currentPoints += task.points;
+                } else {
+                    currentPoints = Math.max(0, currentPoints - task.points);
+                }
+                document.getElementById('totalPoints').innerHTML = `${currentPoints} <span>PTS</span>`;
+                renderTasks();
+            }
+        }
+
+        // 检查积分是否足够抽奖
+        function updateDrawButtonState() {
+            const drawBtn = document.getElementById('drawBtn');
+            const drawHint = document.getElementById('drawHint');
+
+            if (currentPoints >= costPerDraw) {
+                drawBtn.disabled = false;
+                drawHint.innerText = "Ready to spin!";
+                drawHint.style.color = "#2B9348";
+            } else {
+                drawBtn.disabled = true;
+                drawHint.innerText = `Need ${costPerDraw - currentPoints} more PTS to spin!`;
+                drawHint.style.color = "#8A76AB";
+            }
+        }
+
+        // 触发抽奖算法
+        function triggerLuckyDraw() {
+            if (currentPoints < costPerDraw) return;
+
+            // 扣除积分
+            currentPoints -= costPerDraw;
+            document.getElementById('totalPoints').innerHTML = `${currentPoints} <span>PTS</span>`;
+            
+            // 随机抽取一个奖励
+            const randomIndex = Math.floor(Math.random() * rewardPool.length);
+            const selectedReward = rewardPool[randomIndex];
+
+            // 弹出中奖框
+            document.getElementById('rewardResult').innerText = selectedReward.text;
+            document.getElementById('rewardModal').style.display = 'flex';
+
+            renderTasks();
+        }
+
+        // 关闭中奖弹窗
+        function closeModal() {
+            document.getElementById('rewardModal').style.display = 'none';
+        }
+
+        // 页面首次加载时启动渲染
+        renderTasks();
+    </script>
+</body>
+</html>
